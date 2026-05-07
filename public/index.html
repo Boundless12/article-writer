@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文章分析生成器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-container">
+  <!-- 侧边栏 -->
+  <aside class="sidebar">
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+        <polyline points="10 9 9 9 8 9"/>
+      </svg>
+      <span>文章分析生成器</span>
+    </div>
+    <nav class="steps">
+      <div class="step active" data-step="1">
+        <span class="step-num">1</span>
+        <span class="step-label">输入文章</span>
+      </div>
+      <div class="step" data-step="2">
+        <span class="step-num">2</span>
+        <span class="step-label">配置生成</span>
+      </div>
+      <div class="step" data-step="3">
+        <span class="step-num">3</span>
+        <span class="step-label">生成结果</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-link" id="showHelpBtn">使用帮助</button>
+      <button class="btn-link" id="showShortcutsBtn">快捷键</button>
+    </div>
+  </aside>
+
+  <!-- 主内容区 -->
+  <main class="main-content">
+    <!-- Step 1: 输入文章 / 主题 -->
+    <section id="step-1" class="step-section active">
+      <h2>输入内容</h2>
+      <p class="section-desc">粘贴文章进行分析仿写，或直接输入主题生成新文章。</p>
+
+      <div class="input-methods">
+        <button class="method-btn active" data-method="paste">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          粘贴文章
+        </button>
+        <button class="method-btn" data-method="upload">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          上传文件
+        </button>
+        <button class="method-btn" data-method="topic">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          直接输入主题
+        </button>
+      </div>
+
+      <!-- 粘贴模式 -->
+      <div id="paste-mode" class="input-mode active">
+        <textarea id="articleInput" placeholder="在此粘贴文章内容..." rows="12"></textarea>
+        <div class="input-actions">
+          <span id="charCount" class="char-count">0 字</span>
+          <label class="file-label">
+            <input type="file" id="fileInput" accept=".txt,.md,.html,.json,.csv" style="display:none">
+            <span class="btn btn-secondary">选择文件</span>
+          </label>
+          <button class="btn btn-primary" id="analyzeBtn" disabled>开始分析</button>
+        </div>
+      </div>
+
+      <!-- 上传模式 -->
+      <div id="upload-mode" class="input-mode">
+        <div class="drop-zone" id="dropZone">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <p>拖放文件到此处</p>
+          <p class="hint">或点击选择文件（支持 .txt .md）</p>
+          <input type="file" id="dropFileInput" accept=".txt,.md" style="display:none">
+        </div>
+        <div id="fileInfo" class="file-info" style="display:none">
+          <span id="fileName"></span>
+          <span id="fileSize"></span>
+        </div>
+      </div>
+
+      <!-- 主题模式 -->
+      <div id="topic-mode" class="input-mode">
+        <div class="topic-input-card">
+          <label for="topicInput" style="font-weight:600;font-size:15px;display:block;margin-bottom:8px">写作主题</label>
+          <textarea id="topicInput" placeholder="请输入文章主题，例如：&#10;2026年中国新能源汽车市场发展趋势&#10;人工智能大模型在医疗领域的应用前景&#10;量子计算技术的最新突破与商业化路径" rows="5"></textarea>
+          <div class="input-actions">
+            <span style="font-size:12px;color:#94a3b8">输入主题后直接进入生成配置</span>
+            <button class="btn btn-primary" id="topicStartBtn" disabled>下一步：配置生成</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2: 分析结果 + 配置生成 -->
+    <section id="step-2" class="step-section">
+      <div class="step-header">
+        <h2>分析结果与生成配置</h2>
+        <div class="step-header-actions">
+          <button class="btn btn-outline" id="backToStep1Btn">← 返回修改</button>
+        </div>
+      </div>
+
+      <!-- 分析结果 -->
+      <div id="analysisResults">
+        <div class="analysis-grid">
+          <!-- 基本统计 -->
+          <div class="card">
+            <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> 基本统计</h3>
+            <div class="stats-grid">
+              <div class="stat"><span class="stat-value" id="statChars">-</span><span class="stat-label">总字符</span></div>
+              <div class="stat"><span class="stat-value" id="statChinese">-</span><span class="stat-label">中文字</span></div>
+              <div class="stat"><span class="stat-value" id="statParas">-</span><span class="stat-label">段落数</span></div>
+              <div class="stat"><span class="stat-value" id="statSentences">-</span><span class="stat-label">句子数</span></div>
+            </div>
+          </div>
+
+          <!-- 段落分析 -->
+          <div class="card">
+            <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> 段落特征</h3>
+            <div class="stats-grid">
+              <div class="stat"><span class="stat-value" id="paraAvg">-</span><span class="stat-label">平均字/段</span></div>
+              <div class="stat"><span class="stat-value" id="paraMax">-</span><span class="stat-label">最长段</span></div>
+              <div class="stat"><span class="stat-value" id="paraMin">-</span><span class="stat-label">最短段</span></div>
+              <div class="stat"><span class="stat-value" id="sentenceAvg">-</span><span class="stat-label">平均字/句</span></div>
+            </div>
+          </div>
+
+          <!-- 风格判定 -->
+          <div class="card">
+            <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> 风格判定</h3>
+            <div class="style-info">
+              <div class="style-row"><span class="style-label">叙法人称</span><span class="style-value" id="stylePersona">-</span></div>
+              <div class="style-row"><span class="style-label">风格类型</span><span class="style-value" id="styleJudgment">-</span></div>
+              <div class="style-row"><span class="style-label">正式度</span><span class="style-value" id="styleFormal">-</span></div>
+              <div class="style-row"><span class="style-label">口语化</span><span class="style-value" id="styleInformal">-</span></div>
+            </div>
+          </div>
+
+          <!-- 核心主题词 -->
+          <div class="card">
+            <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> 核心主题词</h3>
+            <div id="topicsContainer" class="topics-container">
+              <span class="no-data">分析中...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 结构和高频词 -->
+        <div class="analysis-details">
+          <div class="card">
+            <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> 文章结构</h3>
+            <div class="structure-info">
+              <div class="style-row"><span class="style-label">结构类型</span><span class="style-value" id="structType">-</span></div>
+              <div class="style-row"><span class="style-label">标题层级</span><span class="style-value" id="structHeadings">-</span></div>
+            </div>
+            <div id="headingsList" class="headings-list"></div>
+          </div>
+
+          <div class="card">
+            <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg> 高频关键词</h3>
+            <div id="keywordsContainer" class="keywords-container">
+              <span class="no-data">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 生成配置 -->
+      <div class="config-section">
+        <h3>生成配置</h3>
+        <div class="config-grid">
+          <div class="config-field">
+            <label>文章类型</label>
+            <select id="articleType"></select>
+          </div>
+          <div class="config-field">
+            <label>目标字数</label>
+            <input type="number" id="wordCount" placeholder="留空自动" min="200" max="10000">
+          </div>
+          <div class="config-field">
+            <label>写作风格</label>
+            <input type="text" id="styleReq" placeholder="如：正式专业、轻松幽默">
+          </div>
+          <div class="config-field">
+            <label>必含关键词</label>
+            <input type="text" id="keywords" placeholder="逗号分隔">
+          </div>
+          <div class="config-field">
+            <label>格式要求</label>
+            <input type="text" id="formatReq" placeholder="如：分章节、含列表">
+          </div>
+          <div class="config-field config-full">
+            <label>其他自定义要求</label>
+            <input type="text" id="customReq" placeholder="任何其他要求...">
+          </div>
+          <div class="config-field config-full">
+            <label>API Key <span class="hint">（已设置环境变量则留空）</span></label>
+            <input type="password" id="apiKey" placeholder="sk-ant-...">
+          </div>
+        </div>
+
+        <div class="config-actions">
+          <label class="checkbox-label">
+            <input type="checkbox" id="enableSearch" checked>
+            启用网络搜索（丰富素材，避免重复）
+          </label>
+          <button class="btn btn-primary btn-large" id="generateBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            生成新文章
+          </button>
+        </div>
+      </div>
+
+      <!-- 搜索建议框 -->
+      <div id="searchSuggestionBox" class="suggestion-box" style="display:none">
+        <div class="suggestion-header">
+          <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> 搜索建议</h3>
+          <span class="suggestion-hint">系统已从文章中提取核心搜索词，可修改后点击搜索</span>
+        </div>
+        <div class="suggestion-tags-wrap">
+          <div class="suggestion-tags" id="suggestionTags"></div>
+          <button class="btn btn-outline" id="suggestionClearBtn" style="font-size:12px;padding:3px 10px;flex-shrink:0;display:none" title="清除所有搜索词">清空</button>
+        </div>
+        <div class="suggestion-actions">
+          <div class="suggestion-add">
+            <input type="text" id="suggestionInput" placeholder="添加搜索词..." maxlength="30">
+            <button class="btn btn-secondary" id="suggestionAddBtn">添加</button>
+          </div>
+          <div class="suggestion-buttons">
+            <button class="btn btn-primary" id="suggestionSearchBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              开始搜索
+            </button>
+            <label class="checkbox-label" style="font-size:12px">
+              <input type="checkbox" id="autoSearchCheckbox" checked>
+              分析后自动搜索
+            </label>
+          </div>
+        </div>
+        <div id="suggestionResults" class="suggestion-results" style="display:none">
+          <div class="suggestion-results-header">
+            <span id="suggestionResultsCount">搜索结果</span>
+            <button class="btn btn-outline" id="suggestionReseekBtn" style="font-size:12px;padding:4px 12px">重新搜索</button>
+          </div>
+          <div id="suggestionResultsList"></div>
+        </div>
+      </div>
+
+      <!-- 处理进度区（搜索 + 生成 + 错误，全部在 step-2 内可见） -->
+      <div id="processingArea" style="display:none">
+        <!-- 搜索进度 -->
+        <div id="searchProgress" class="progress-section" style="display:none">
+          <div class="progress-bar"><div class="progress-fill" id="searchProgressFill"></div></div>
+          <span id="searchProgressText">正在网络检索...</span>
+        </div>
+
+        <!-- 搜索结果 -->
+        <div id="searchResults" class="search-results" style="display:none">
+          <h3>网络检索结果</h3>
+          <div id="searchResultsList"></div>
+        </div>
+
+        <!-- 生成进度 -->
+        <div id="generationProgress" class="progress-section" style="display:none">
+          <div class="progress-bar"><div class="progress-fill indeterminate"></div></div>
+          <span>AI 正在创作中，请耐心等待...</span>
+        </div>
+
+        <!-- 错误提示 -->
+        <div id="generationError" class="error-box" style="display:none"></div>
+      </div>
+    </section>
+
+    <!-- Step 3: 仅用于展示生成结果 -->
+    <section id="step-3" class="step-section">
+      <div class="step-header">
+        <h2>生成结果</h2>
+        <div class="step-header-actions">
+          <button class="btn btn-outline" id="backToStep2Btn">← 返回配置</button>
+          <button class="btn btn-outline" id="regenerateBtn">重新生成</button>
+          <button class="btn btn-primary" id="copyBtn">复制全文</button>
+          <button class="btn btn-secondary" id="downloadBtn" download>下载</button>
+        </div>
+      </div>
+
+      <!-- 生成文章 -->
+      <div id="generatedArticle" class="generated-article" style="display:none">
+        <div class="article-meta">
+          <span id="articleMetaType"></span>
+          <span id="articleMetaWords"></span>
+          <span id="articleMetaTime"></span>
+        </div>
+        <div id="articleContent" class="article-content"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 帮助弹窗 -->
+<div id="helpModal" class="modal" style="display:none">
+  <div class="modal-overlay"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>使用帮助</h2>
+      <button class="modal-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <h4>如何使用</h4>
+      <ol>
+        <li><strong>输入文章 / 主题</strong> - 粘贴文本、上传文件，或直接输入写作主题</li>
+        <li><strong>查看分析 / 配置生成</strong> - 系统分析文章结构风格，选择类型、字数等</li>
+        <li><strong>生成文章</strong> - AI 结合分析和网络检索结果创作新内容</li>
+      </ol>
+      <h4>文章类型说明</h4>
+      <div id="helpTypes"></div>
+      <h4>环境变量</h4>
+      <p>设置 <code>ANTHROPIC_API_KEY</code> 环境变量后无需每次输入 API Key。</p>
+      <h4>命令行模式</h4>
+      <p>也可使用命令行：<code>node index.js &lt;文件&gt; -g -t 博客文章</code></p>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

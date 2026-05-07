@@ -1,0 +1,21 @@
+{
+  "name": "article-writer",
+  "version": "1.0.0",
+  "description": "文章分析器与生成器 - 分析文章结构，检索网络内容，生成同类主题新文章",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "analyze": "node index.js --analyze-only",
+    "server": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.0",
+    "cheerio": "^1.0.0",
+    "duckduckgo-search": "^1.0.7",
+    "express": "^4.21.0",
+    "multer": "^1.4.5-lts.1",
+    "cors": "^2.8.5"
+  }
+}
